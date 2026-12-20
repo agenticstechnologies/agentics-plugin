@@ -3,9 +3,9 @@ name: plugin
 # Checks the plugin on every push and PR, and weekly against the latest Claude Code CLI.
 #   manifests      every manifest parses, names the hosted MCP server at https://agentics.you/mcp, and carries one
 #                  version (Claude Code plugin + marketplace, Cursor/Grok Bot plugin, CHANGELOG); every skill's
-#                  frontmatter name matches its folder; no TODO left in the README.
+#                  frontmatter name matches its folder; the permission guide matches expected scopes and effects.
 #   install-smoke  `claude plugin validate`, then add this checkout as a marketplace, install agentics@agentics, and
-#                  check the installed plugin lists the five skills and the agentics MCP server.
+#                  check the installed plugin lists all packaged skills and the agentics MCP server.
 # The agentics.you go-live suite reads the latest main run of install-smoke (checklist L7-08).
 
 on:
@@ -57,11 +57,13 @@ jobs:
             const name = readFileSync(p, "utf8").match(/^---\n[\s\S]*?^name:\s*(\S+)/m)?.[1];
             if (name !== dir) fail.push(`${p}: frontmatter name ${name}, folder ${dir}`);
           }
-          for (const sk of ["save-memory", "recall-memory"]) if (!existsSync(`skills/${sk}/SKILL.md`)) fail.push(`skills/${sk} is missing`);
+          for (const sk of ["save-memory", "recall-memory", "show-receipts", "log-what-my-agent-did", "approve-pending"]) if (!existsSync(`skills/${sk}/SKILL.md`)) fail.push(`skills/${sk} is missing`);
           if (/TODO/.test(readFileSync("README.md", "utf8"))) fail.push("README.md has a TODO");
           if (fail.length) { for (const f of fail) console.log(`::error::${f}`); process.exit(1); }
           console.log(`ok: version ${claude.version}, ${readdirSync("skills").length} skills, MCP ${MCP}`);
           JS
+      - name: Check the MCP permission guide and skill discovery
+        run: node tests/guide.mjs
 
   install-smoke:
     runs-on: ubuntu-latest
@@ -83,8 +85,8 @@ jobs:
           claude plugin marketplace add ./
           claude plugin install agentics@agentics
           claude plugin details agentics@agentics | tee details.txt
-          grep -q 'Skills (5)' details.txt
-          for s in save-memory recall-memory show-receipts log-what-my-agent-did approve-pending; do
+          for file in skills/*/SKILL.md; do
+            s="$(basename "$(dirname "$file")")"
             grep -q "$s" details.txt || { echo "::error::installed plugin has no $s skill"; exit 1; }
           done
           grep -Eq 'MCP servers \(1\) +agentics' details.txt || { echo "::error::installed plugin has no agentics MCP server"; exit 1; }
