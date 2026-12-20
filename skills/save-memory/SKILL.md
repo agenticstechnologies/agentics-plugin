@@ -5,19 +5,17 @@ description: Save something worth remembering to Agentics shared memory, so this
 
 # Save a memory
 
-Agentics keeps memories for the owner's agents. Each write leaves a receipt.
+Check `tools/list` for `remember` and its input schema. Saving requires `actions:record` and enabled memory. If the tool is unavailable, explain that this connection cannot save the memory and stop. Never copy the statement into an action log as a fallback.
 
 ## Steps
 
 1. Decide what to save. Write it as one self-contained statement a different agent could use without this conversation, e.g. "Dana prefers aisle seats on flights over two hours." Include who and what. Leave out secrets.
-2. Call `remember`:
+2. Call `remember` with the relevant fields.
    - `content`: the statement.
-   - `category` when it fits: `preference`, `decision`, `fact`, `outcome`, `failure` or `reflection`. A newer preference, decision or fact replaces an older one on the same subject.
+   - `category` when it fits: `preference`, `decision`, `fact`, `outcome`, `failure` or `reflection`.
    - `tags` and `entities` to find it by, e.g. tags `["travel"]`, entities `["Dana"]`.
    - `reasoning` when the owner said why it matters.
-
-   If `remember` is not listed, the memory tools are off for this connection. Use `record_action` with `action` `memory.note` and `summary` set to the statement, and tell the owner the memory tools are off.
-3. Confirm in one line what was saved, with the receipt link or `receipt_hash` the tool returned.
+3. Report the returned status and receipt link or `receipt_hash`. Only claim it is searchable when the response confirms that. If a write times out, check the original receipt before considering another attempt.
 
 ## Never
 

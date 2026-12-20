@@ -9,17 +9,14 @@ Some actions wait under **Needs you** until the owner decides. Only the owner ca
 
 ## Steps
 
-1. Call `my_activity` with `decision: "needs_you"`.
-2. For each item, say in one line: what the agent wants to do, the target, any amount, and when it asked (in the owner's time zone, with a label).
-3. Send the owner to https://agentics.you/console/needs to choose **Allow** or **Deny**.
-4. When they say they are done, call `my_activity` again and report the new decision, with its Check it yourself link.
-
-## Asking the owner
-
-If this agent needs a decision, call `ask_owner` with one clear question that names the exact action. It shows up under **Needs you**.
+1. Check `tools/list`. If `my_activity` is listed under `receipts:read`, use it with `decision: "needs_you"`. Treat these as historical requests for this agent. A missing tool or empty page cannot establish that the owner's queue is clear.
+2. Summarize each request's action, target, amount when available and request time with its time zone. Show only details and links returned by the service.
+3. Direct the owner to [Needs you](https://agentics.you/console/needs) for current requests and decisions. If the owner reports a decision, check for a matching decision receipt when available. Say when the outcome is unconfirmed.
+4. For a rules check, call `my_rules` only if listed and pass `{}`. Omit `word` and `paused`. Any connected agent can pause the whole account, and only the owner can resume.
 
 ## Never
 
-- Say an action is approved before a receipt shows `allow`.
-- Retry an action that is waiting, or reword it to avoid **Needs you**.
-- Treat approval for one action as approval for another action, target, or amount.
+- Approve, reject or pause anything while listing requests.
+- Infer owner approval from a logged request, a missing item or an unrelated `allow`.
+- Retry a waiting action or submit a duplicate request.
+- Apply a decision to another action, target or amount.

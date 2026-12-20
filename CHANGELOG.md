@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.2
+
+- Document how OAuth, agent key scopes and server settings affect tool access. Use `tools/list` to check the connected agent.
+- Explain when reading rules, an inbox or a result can change state. Distinguish routing from sending and document web access and subscription effects.
+- Check tool availability before using skills and report missing permissions, uncertain writes and pending approvals without silently substituting another action.
+- Keep the hosted MCP connection unchanged.
+
 ## 1.4.1
 
 - The README lists all 26 tools a sign-in connection gets from `https://agentics.you/mcp`, matching the live `tools/list`: memory, receipts and actions, owner and limits, handoffs, and subscriptions. It adds `record_action_batch`, `get_agent_history`, `update_memory`, `forget_memory`, `subscribe`, `unsubscribe`, and `list_subscriptions`, and says an agent key lists 20 (no handoff tools).
